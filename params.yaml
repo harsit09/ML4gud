@@ -1,0 +1,23 @@
+# Everything that changes a training run lives here, so a run is reproducible from (code, params).
+seed: 42
+test_size: 0.2
+
+model:
+  C: 1.0            # inverse regularisation strength for LogisticRegression
+  max_iter: 5000
+
+# Quality gate: a new model is promoted only if it clears these floors
+# AND is at least as good as the current production model on the same test set.
+gate:
+  min_roc_auc: 0.97
+  min_accuracy: 0.93
+  metric: roc_auc   # metric used to compare against the current production model
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment: shipwright
+  registered_model: shipwright-classifier
+  alias: production
+
+drift:
+  psi_threshold: 0.2   # PSI > 0.2 on a feature is conventionally "significant shift"

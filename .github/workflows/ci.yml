@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Run the full pipeline (lint, train + gate, test, build, smoke, drift)
+        run: make all PY=python
+
+      - name: Upload model + reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shipwright-run
+          path: |
+            models/metadata.json
+            reports/
+            mlflow.db
+          if-no-files-found: ignore
